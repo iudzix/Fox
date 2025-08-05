@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Fox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3f51b5; /* Dark Blue */
+            --secondary-color: #ff4081; /* Pink */
+            --background-color: #f5f5f5; /* Light Gray */
+            --card-background: #ffffff;
+            --text-color: #333;
+            --font-family-kanit: 'Kanit', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family-kanit);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .container {
+            background-color: var(--card-background);
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ปรับปรุงส่วนนี้ให้รูปภาพอยู่ตรงกลางเสมอ */
+        .image-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px; /* กำหนดความสูงคงที่สำหรับ wrapper */
+            margin-bottom: 2rem;
+            overflow: hidden; /* ซ่อนส่วนเกิน */
+        }
+        
+        .fox-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* ทำให้รูปภาพพอดีกับ wrapper โดยไม่บิดเบี้ยว */
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .fox-image.loading {
+            opacity: 0;
+        }
+        
+        .loading-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #888;
+        }
+
+        .button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .button:hover {
+            background-color: #d81b60;
+            transform: translateY(-2px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        footer {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Random Fox</h1>
+        <div id="image-wrapper" class="image-wrapper">
+            <img id="fox-image" class="fox-image" src="" alt="A random fox" style="display: none;">
+            <p id="loading-text" class="loading-placeholder">กำลังโหลดรูปภาพ...</p>
+        </div>
+        <button id="next-fox-button" class="button">สุ่มรูปภาพใหม่</button>
+    </div>
+
+    <footer>
+        <p>ขับเคลื่อนโดย API จาก <a href="https://randomfox.ca/" target="_blank">Random Fox</a></p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const foxImage = document.getElementById('fox-image');
+            const nextFoxButton = document.getElementById('next-fox-button');
+            const loadingText = document.getElementById('loading-text');
+            const apiUrl = 'https://randomfox.ca/floof';
+
+            async function fetchNewFox() {
+                loadingText.style.display = 'block';
+                foxImage.style.display = 'none';
+
+                try {
+                    const response = await fetch(apiUrl);
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    const data = await response.json();
+                    
+                    if (data && data.image) {
+                        foxImage.src = data.image;
+                        foxImage.alt = 'A random fox';
+
+                        foxImage.onload = () => {
+                            loadingText.style.display = 'none';
+                            foxImage.style.display = 'block';
+                        };
+                    } else {
+                        loadingText.textContent = 'ไม่พบรูปภาพจิ้งจอก';
+                    }
+
+                } catch (error) {
+                    console.error('Error fetching data:', error);
+                    loadingText.textContent = 'เกิดข้อผิดพลาดในการโหลดรูปภาพ';
+                }
+            }
+
+            nextFoxButton.addEventListener('click', fetchNewFox);
+            fetchNewFox();
+        });
+    </script>
+</body>
+</html>
